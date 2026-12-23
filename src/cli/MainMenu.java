@@ -12,17 +12,20 @@ public class MainMenu {
     private final AuthService authService;
     private final StockMenu stockMenu;
     private final FundsMenu fundsMenu;
+    private final PortfolioMenu portfolioMenu;
 
     public MainMenu(
             Scanner scanner,
             AuthService authService,
             StockMenu stockMenu,
-            FundsMenu fundsMenu) {
+            FundsMenu fundsMenu,
+            PortfolioMenu portfolioMenu) {
 
         this.scanner = scanner;
         this.authService = authService;
         this.stockMenu = stockMenu;
         this.fundsMenu = fundsMenu;
+        this.portfolioMenu = portfolioMenu;
     }
 
     public void show() {
@@ -96,7 +99,7 @@ public class MainMenu {
             );
 
             UserDashboard dashboard =
-                    new UserDashboard(scanner, stockMenu, fundsMenu);
+                    new UserDashboard(scanner, stockMenu, fundsMenu, portfolioMenu);
 
             dashboard.show();
 

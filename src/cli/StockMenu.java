@@ -1,4 +1,3 @@
-
 package cli;
 
 import java.util.List;
@@ -22,27 +21,31 @@ public class StockMenu {
         System.out.println("\n========== AVAILABLE STOCKS ==========");
 
         System.out.printf(
-            "%-12s %-20s %-15s%n",
-            "STOCK ID",
-            "COMPANY NAME",
-            "PRICE"
+                "%-10s %-25s %-15s %-20s %-15s%n",
+                "STOCK ID",
+                "COMPANY NAME",
+                "LOGO",
+                "STOCK TYPE",
+                "PRICE"
         );
 
-        System.out.println("-----------------------------------------------");
+        System.out.println("--------------------------------------------------------------------------------");
 
         for (Stock stock : stocks) {
 
             BigDecimal price =
-                stockService.getStockPrice(stock.getStockID());
+                    stockService.getStockPrice(stock.getStockID());
 
             System.out.printf(
-                "%-12d %-20s %-15s%n",
-                stock.getStockID(),
-                stock.getStockName(),
-                price.toPlainString()
+                    "%-10d %-25s %-15s %-20s Rs. %-10s%n",
+                    stock.getStockID(),
+                    stock.getStockName(),
+                    stock.getStockLogo(),
+                    stock.getStockType(),
+                    price.toPlainString()
             );
         }
 
-        System.out.println("-----------------------------------------------");
+        System.out.println("--------------------------------------------------------------------------------");
     }
 }

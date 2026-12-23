@@ -14,11 +14,13 @@ public class UserDashboard {
     private Scanner scanner;
     private final StockMenu stockMenu;
     private final FundsMenu fundsMenu;
+    private final PortfolioMenu portfolioMenu;
 
-    public UserDashboard(Scanner scanner, StockMenu stockMenu,  FundsMenu fundsMenu) {
+    public UserDashboard(Scanner scanner, StockMenu stockMenu,  FundsMenu fundsMenu, PortfolioMenu portfolioMenu) {
         this.scanner = scanner;
         this.stockMenu = stockMenu;
         this.fundsMenu = fundsMenu;
+        this.portfolioMenu = portfolioMenu;
     }
 
     public void show() {
@@ -49,7 +51,7 @@ public class UserDashboard {
             switch (choice) {
 
                 case "1":
-                    System.out.println("Portfolio feature coming soon!");
+                    portfolioMenu.displayPortfolio();
                     break;
 
                 case "2":

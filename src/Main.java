@@ -1,6 +1,4 @@
-import cli.MainMenu;
-import cli.StockMenu;
-import cli.FundsMenu;
+import cli.*;
 
 import repository.*;
 import service.*;
@@ -16,11 +14,13 @@ public class Main {
         // Repositories
         UserRepository userRepository = new UserRepository();
         StockRepository stockRepository = new StockRepository();
+        PortfolioHoldingRepository portfolioRepository = new PortfolioHoldingRepository();
 
         // Services
         AuthService authService = new AuthService(userRepository);
         UserService userService = new UserService(userRepository);
         StockService stockService = new StockService(stockRepository);
+        PortfolioService portfolioService = new PortfolioService(portfolioRepository,stockService);
 
         // Initialize predefined stocks
         stockService.initializeStocks();
@@ -28,13 +28,15 @@ public class Main {
         // CLI menus
         StockMenu stockMenu = new StockMenu(stockService);
         FundsMenu fundsMenu = new FundsMenu(scanner, userService);
+        PortfolioMenu portfolioMenu = new PortfolioMenu(portfolioService, stockService, userService);
 
         // Main menu
         MainMenu mainMenu = new MainMenu(
                 scanner,
                 authService,
                 stockMenu,
-                fundsMenu
+                fundsMenu,
+                portfolioMenu
         );
 
         mainMenu.show();
