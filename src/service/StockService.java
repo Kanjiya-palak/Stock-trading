@@ -5,7 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 import model.Stock;
 import model.StockType;
 
@@ -69,14 +74,59 @@ public class StockService {
         return stockRepository.findById(stockId);
     }
 
-    public BigDecimal getStockPrice(long stockId) {
+public BigDecimal getStockPrice(long stockId) {
 
-        BigDecimal price = stockPrices.get(stockId);
+    Stock stock = stockRepository.findById(stockId)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Stock not found!")
+            );
 
-        if (price == null) {
-            throw new IllegalArgumentException("Stock price not found!");
+    String fileName;
+
+    switch (stock.getStockLogo().toUpperCase()) {
+        case "TCS":
+            fileName = "tcs_stock_values.txt";
+            break;
+
+        case "INFY":
+            fileName = "infosys_stock_values.txt";
+            break;
+
+        case "RELIANCE":
+            fileName = "reliance_stock_values.txt";
+            break;
+
+        default:
+            throw new IllegalArgumentException("Unknown stock!");
+    }
+
+    Path filePath = Paths.get("stock-data", fileName);
+
+    try {
+        List<String> lines = Files.readAllLines(filePath);
+
+        // Read the latest valid price from the bottom
+        for (int i = lines.size() - 1; i >= 0; i--) {
+
+            String line = lines.get(i).trim();
+
+            if (line.isEmpty()) {
+                continue;
+            }
+
+            String[] parts = line.split("\\|");
+
+            if (parts.length == 2) {
+                return new BigDecimal(parts[1].trim());
+            }
         }
 
-        return price;
+        throw new IllegalStateException("No stock price available!");
+
+    } catch (IOException e) {
+        throw new IllegalStateException(
+                "Unable to read stock price file!", e
+        );
     }
+}
 }

@@ -30,85 +30,95 @@ public class OrderMenu {
     }
 
     // BUY STOCK
-    public void buyStock() {
+public void buyStock() {
 
-        try {
-            User user = SessionManager.getInstance().getCurrentUser();
+    try {
+        displayAvailableStocks();
 
-            stockService.getAllStocks();
+        System.out.print("Enter Stock ID: ");
+        long stockId = Long.parseLong(scanner.nextLine());
 
-            System.out.println("\n========== BUY STOCK ==========");
+        System.out.print("Enter Quantity: ");
+        int quantity = Integer.parseInt(scanner.nextLine());
 
-            // Display available stocks
-            System.out.printf("%-10s %-25s %-15s%n",
-                    "STOCK ID", "COMPANY NAME", "PRICE");
+        // Read the latest price AFTER user enters quantity
+        BigDecimal latestPrice = stockService.getStockPrice(stockId);
 
-            for (Stock stock : stockService.getAllStocks()) {
+        BigDecimal totalAmount = latestPrice.multiply(
+                BigDecimal.valueOf(quantity)
+        );
 
-                BigDecimal price =
-                        stockService.getStockPrice(stock.getStockID());
+        System.out.println("\n----- BUY ORDER -----");
+        System.out.println("Latest Price: ₹" + latestPrice);
+        System.out.println("Quantity: " + quantity);
+        System.out.println("Total Amount: ₹" + totalAmount);
 
-                System.out.printf("%-10d %-25s Rs. %-10s%n",
-                        stock.getStockID(),
-                        stock.getStockName(),
-                        price.toPlainString());
-            }
+        System.out.print("Confirm purchase? (Y/N): ");
+        String confirmation = scanner.nextLine();
 
-            System.out.print("\nEnter Stock ID: ");
-            long stockId = Long.parseLong(scanner.nextLine().trim());
-
-            System.out.print("Enter Quantity: ");
-            int quantity = Integer.parseInt(scanner.nextLine().trim());
-
-            Order order = orderService.buyStock(
-                    user.getUserId(),
-                    stockId,
-                    quantity
-            );
-
-            System.out.println("\nStock purchased successfully!");
-
-            displayOrderDetails(order);
-
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter valid numeric values.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+        if (!confirmation.equalsIgnoreCase("Y")) {
+            System.out.println("Purchase cancelled.");
+            return;
         }
-    }
 
+        User user = SessionManager.getInstance().getCurrentUser();
+
+        Order order = orderService.buyStock(
+                user.getUserId(), stockId, quantity
+        );
+
+        System.out.println("Stock purchased successfully!");
+        displayOrderDetails(order);
+
+    } catch (Exception e) {
+        System.out.println("Error: " + e.getMessage());
+    }
+}
     // SELL STOCK
-    public void sellStock() {
+public void sellStock() {
 
-        try {
-            User user = SessionManager.getInstance().getCurrentUser();
+    try {
+        displayAvailableStocks();
 
-            System.out.println("\n========== SELL STOCK ==========");
+        System.out.print("Enter Stock ID: ");
+        long stockId = Long.parseLong(scanner.nextLine());
 
-            System.out.print("Enter Stock ID: ");
-            long stockId = Long.parseLong(scanner.nextLine().trim());
+        System.out.print("Enter Quantity: ");
+        int quantity = Integer.parseInt(scanner.nextLine());
 
-            System.out.print("Enter Quantity: ");
-            int quantity = Integer.parseInt(scanner.nextLine().trim());
+        // Read latest price from file
+        BigDecimal latestPrice = stockService.getStockPrice(stockId);
 
-            Order order = orderService.sellStock(
-                    user.getUserId(),
-                    stockId,
-                    quantity
-            );
+        BigDecimal totalAmount = latestPrice.multiply(
+                BigDecimal.valueOf(quantity)
+        );
 
-            System.out.println("\nStock sold successfully!");
+        System.out.println("\n----- SELL ORDER -----");
+        System.out.println("Latest Price: ₹" + latestPrice);
+        System.out.println("Quantity: " + quantity);
+        System.out.println("Total Amount: ₹" + totalAmount);
 
-            displayOrderDetails(order);
+        System.out.print("Confirm sale? (Y/N): ");
+        String confirmation = scanner.nextLine();
 
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter valid numeric values.");
-
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+        if (!confirmation.equalsIgnoreCase("Y")) {
+            System.out.println("Sale cancelled.");
+            return;
         }
+
+        User user = SessionManager.getInstance().getCurrentUser();
+
+        Order order = orderService.sellStock(
+                user.getUserId(), stockId, quantity
+        );
+
+        System.out.println("Stock sold successfully!");
+        displayOrderDetails(order);
+
+    } catch (Exception e) {
+        System.out.println("Error: " + e.getMessage());
     }
+}
 
     // Display order confirmation
     private void displayOrderDetails(Order order) {
@@ -183,5 +193,22 @@ public void displayOrderHistory() {
     }
 
     System.out.println("-----------------------------------------------------------------------------------------------");
+}
+private void displayAvailableStocks() {
+
+    System.out.println("\n========== AVAILABLE STOCKS ==========");
+
+    for (Stock stock : stockService.getAllStocks()) {
+
+        BigDecimal price = stockService.getStockPrice(
+                stock.getStockID()
+        );
+
+        System.out.println(
+                "ID: " + stock.getStockID()
+                + " | Name: " + stock.getStockName()
+                + " | Price: " + price
+        );
+    }
 }
 }

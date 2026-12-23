@@ -30,9 +30,6 @@ public class Main {
         PortfolioService portfolioService = new PortfolioService(portfolioRepository,stockService);
         OrderService orderService = new OrderService(orderRepository, userService, stockService, portfolioService);
 
-        // Initialize predefined stocks
-        stockService.initializeStocks();
-
         // CLI menus
         StockMenu stockMenu = new StockMenu(stockService);
         FundsMenu fundsMenu = new FundsMenu(scanner, userService);
@@ -79,10 +76,8 @@ public class Main {
         infosysThread.start();
         relianceThread.start();
 
-        // Your existing CLI menu
         mainMenu.show();
 
-        // Stop threads when application exits
         tcsThread.interrupt();
         infosysThread.interrupt();
         relianceThread.interrupt();
