@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import model.PortfolioHolding;
-import model.Stock;
 
 import repository.PortfolioHoldingRepository;
 
@@ -35,7 +34,7 @@ public class PortfolioService {
                     "Quantity must be greater than zero.");
         }
 
-        Stock stock = stockService.getStockById(stockId)
+         stockService.getStockById(stockId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Stock not found!"));
 

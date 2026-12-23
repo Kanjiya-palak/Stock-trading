@@ -5,7 +5,7 @@ import java.util.List;
 
 import model.Order;
 import model.OrderType;
-import model.Stock;
+
 
 import repository.OrderRepository;
 
@@ -36,7 +36,7 @@ public class OrderService {
                     "Quantity must be greater than zero.");
         }
 
-        Stock stock = stockService.getStockById(stockId)
+       stockService.getStockById(stockId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Stock not found!"));
 
@@ -75,7 +75,7 @@ public class OrderService {
                     "Quantity must be greater than zero.");
         }
 
-        Stock stock = stockService.getStockById(stockId)
+        stockService.getStockById(stockId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Stock not found!"));
 
