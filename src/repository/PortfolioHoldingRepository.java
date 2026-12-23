@@ -51,4 +51,8 @@ public class PortfolioHoldingRepository {
 
         throw new IllegalArgumentException("Holding not found!");
     }
+
+    public void delete(PortfolioHolding holding) {
+        holdings.remove(holding);
+    }
 }

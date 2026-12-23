@@ -62,4 +62,34 @@ public class PortfolioService {
             holdingRepository.save(newHolding);
         }
     }
+
+    public void reduceHolding(long userId, long stockId, int quantity) {
+
+    if (quantity <= 0) {
+        throw new IllegalArgumentException(
+                "Quantity must be greater than zero.");
+    }
+
+    PortfolioHolding holding = holdingRepository
+            .findByUserIdAndStockId(userId, stockId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "You do not own this stock!"));
+
+    if (holding.getQuantity() < quantity) {
+        throw new IllegalArgumentException(
+                "You do not have enough shares to sell!");
+    }
+
+    int remainingQuantity = holding.getQuantity() - quantity;
+
+    if (remainingQuantity == 0) {
+
+        holdingRepository.delete(holding);
+
+    } else {
+
+        holding.setQuantity(remainingQuantity);
+        holdingRepository.update(holding);
+    }
+}
 }

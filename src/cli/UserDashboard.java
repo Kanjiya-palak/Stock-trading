@@ -2,9 +2,9 @@ package cli;
 
 import session.SessionManager;
 import model.User;
-import repository.UserRepository;
-import service.StockService;
-import service.UserService;
+// import repository.UserRepository;
+// import service.StockService;
+// import service.UserService;
 
 import java.util.Scanner;
 
@@ -15,12 +15,14 @@ public class UserDashboard {
     private final StockMenu stockMenu;
     private final FundsMenu fundsMenu;
     private final PortfolioMenu portfolioMenu;
+    private final OrderMenu orderMenu;
 
-    public UserDashboard(Scanner scanner, StockMenu stockMenu,  FundsMenu fundsMenu, PortfolioMenu portfolioMenu) {
+    public UserDashboard(Scanner scanner, StockMenu stockMenu,  FundsMenu fundsMenu, PortfolioMenu portfolioMenu, OrderMenu orderMenu) {
         this.scanner = scanner;
         this.stockMenu = stockMenu;
         this.fundsMenu = fundsMenu;
         this.portfolioMenu = portfolioMenu;
+        this.orderMenu = orderMenu;
     }
 
     public void show() {
@@ -63,15 +65,15 @@ public class UserDashboard {
                     break;
 
                 case "4":
-                    System.out.println("Buy Stock feature coming soon!");
+                    orderMenu.buyStock();
                     break;
 
                 case "5":
-                    System.out.println("Sell Stock feature coming soon!");
+                    orderMenu.sellStock();
                     break;
 
                 case "6":
-                    System.out.println("Transaction History coming soon!");
+                    orderMenu.displayOrderHistory();
                     break;
 
                 case "7":
