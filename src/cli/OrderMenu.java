@@ -41,17 +41,27 @@ public void buyStock() {
         System.out.print("Enter Quantity: ");
         int quantity = Integer.parseInt(scanner.nextLine());
 
-        // Read the latest price AFTER user enters quantity
-        BigDecimal latestPrice = stockService.getStockPrice(stockId);
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero.");
+        }
 
-        BigDecimal totalAmount = latestPrice.multiply(
-                BigDecimal.valueOf(quantity)
-        );
+        // STEP 1: Get the latest stock price
+        BigDecimal quotedPrice = stockService.getStockPrice(stockId);
 
-        System.out.println("\n----- BUY ORDER -----");
-        System.out.println("Latest Price: ₹" + latestPrice);
+        // STEP 2: Store the time when this price was displayed
+        long quoteTime = System.currentTimeMillis();
+
+        // STEP 3: Calculate total amount using quoted price
+        BigDecimal totalAmount = quotedPrice.multiply(
+                BigDecimal.valueOf(quantity));
+
+        System.out.println("\n========== BUY ORDER ==========");
+        System.out.println("Stock ID: " + stockId);
+        System.out.println("Price per share: " + quotedPrice);
         System.out.println("Quantity: " + quantity);
-        System.out.println("Total Amount: ₹" + totalAmount);
+        System.out.println("Total Amount: " + totalAmount);
+        System.out.println("You have 10 seconds to confirm!");
 
         System.out.print("Confirm purchase? (Y/N): ");
         String confirmation = scanner.nextLine();
@@ -61,13 +71,28 @@ public void buyStock() {
             return;
         }
 
+        // STEP 5: Check whether 10 seconds have passed
+        long currentTime = System.currentTimeMillis();
+
+        long elapsedTime = currentTime - quoteTime;
+
+        if (elapsedTime >= 10000) {
+            System.out.println(
+                    "Quote expired! Please generate a new quote.");
+            return;
+        }
+
+        // STEP 6: Execute order using the SAME quoted price
         User user = SessionManager.getInstance().getCurrentUser();
 
         Order order = orderService.buyStock(
-                user.getUserId(), stockId, quantity
+                user.getUserId(),
+                stockId,
+                quantity,
+                quotedPrice
         );
 
-        System.out.println("Stock purchased successfully!");
+        System.out.println("\nStock purchased successfully!");
         displayOrderDetails(order);
 
     } catch (Exception e) {
@@ -75,50 +100,77 @@ public void buyStock() {
     }
 }
     // SELL STOCK
-public void sellStock() {
 
-    try {
-        displayAvailableStocks();
+    public void sellStock() {
+        try {
+            displayAvailableStocks();
 
-        System.out.print("Enter Stock ID: ");
-        long stockId = Long.parseLong(scanner.nextLine());
+            System.out.print("Enter Stock ID: ");
+            long stockId = Long.parseLong(scanner.nextLine());
 
-        System.out.print("Enter Quantity: ");
-        int quantity = Integer.parseInt(scanner.nextLine());
+            System.out.print("Enter Quantity: ");
+            int quantity = Integer.parseInt(scanner.nextLine());
 
-        // Read latest price from file
-        BigDecimal latestPrice = stockService.getStockPrice(stockId);
+            if (quantity <= 0) {
+                throw new IllegalArgumentException(
+                        "Quantity must be greater than zero.");
+            }
 
-        BigDecimal totalAmount = latestPrice.multiply(
-                BigDecimal.valueOf(quantity)
-        );
+            // STEP 1: Get the latest stock price
+            BigDecimal quotedPrice = stockService.getStockPrice(stockId);
 
-        System.out.println("\n----- SELL ORDER -----");
-        System.out.println("Latest Price: ₹" + latestPrice);
-        System.out.println("Quantity: " + quantity);
-        System.out.println("Total Amount: ₹" + totalAmount);
+            // STEP 2: Store the time when this price was displayed
+            long quoteTime = System.currentTimeMillis();
 
-        System.out.print("Confirm sale? (Y/N): ");
-        String confirmation = scanner.nextLine();
+            // STEP 3: Calculate total amount
+            BigDecimal totalAmount = quotedPrice.multiply(
+                    BigDecimal.valueOf(quantity));
 
-        if (!confirmation.equalsIgnoreCase("Y")) {
-            System.out.println("Sale cancelled.");
-            return;
+            // STEP 4: Display the quote
+            System.out.println("\n========== SELL ORDER ==========");
+            System.out.println("Stock ID: " + stockId);
+            System.out.println("Price per share: " + quotedPrice);
+            System.out.println("Quantity: " + quantity);
+            System.out.println("Total Amount: " + totalAmount);
+            System.out.println("You have 10 seconds to confirm!");
+
+            System.out.print("Confirm sale? (Y/N): ");
+            String confirmation = scanner.nextLine();
+
+            if (!confirmation.equalsIgnoreCase("Y")) {
+                System.out.println("Sale cancelled.");
+                return;
+            }
+
+            // STEP 5: Check whether 10 seconds have passed
+            long currentTime = System.currentTimeMillis();
+
+            long elapsedTime = currentTime - quoteTime;
+
+            if (elapsedTime >= 10000) {
+                System.out.println(
+                        "Quote expired! Please generate a new quote.");
+                return;
+            }
+
+            // STEP 6: Execute order using the SAME quoted price
+            User user = SessionManager.getInstance().getCurrentUser();
+
+            Order order = orderService.sellStock(
+                    user.getUserId(),
+                    stockId,
+                    quantity,
+                    quotedPrice
+            );
+
+            System.out.println("\nStock sold successfully!");
+            displayOrderDetails(order);
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
         }
-
-        User user = SessionManager.getInstance().getCurrentUser();
-
-        Order order = orderService.sellStock(
-                user.getUserId(), stockId, quantity
-        );
-
-        System.out.println("Stock sold successfully!");
-        displayOrderDetails(order);
-
-    } catch (Exception e) {
-        System.out.println("Error: " + e.getMessage());
     }
-}
+
 
     // Display order confirmation
     private void displayOrderDetails(Order order) {

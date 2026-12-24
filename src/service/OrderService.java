@@ -29,19 +29,24 @@ public class OrderService {
     }
 
     // BUY STOCK
-    public Order buyStock(long userId, long stockId, int quantity) {
+    public Order buyStock(long userId, long stockId, int quantity, BigDecimal quotedPrice) {
 
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity must be greater than zero.");
         }
 
+        if (quotedPrice == null ||
+                quotedPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Invalid quoted price!");
+        }
+
        stockService.getStockById(stockId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Stock not found!"));
 
-        BigDecimal pricePerShare =
-                stockService.getStockPrice(stockId);
+        BigDecimal pricePerShare = quotedPrice;
+
 
         BigDecimal totalAmount = pricePerShare.multiply(
                 BigDecimal.valueOf(quantity)
@@ -68,19 +73,23 @@ public class OrderService {
     }
 
     // SELL STOCK
-    public Order sellStock(long userId, long stockId, int quantity) {
+    public Order sellStock(long userId, long stockId, int quantity,BigDecimal quotedPrice) {
 
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity must be greater than zero.");
         }
 
+        if (quotedPrice == null ||
+                quotedPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Invalid quoted price!");
+        }
+
         stockService.getStockById(stockId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Stock not found!"));
 
-        BigDecimal pricePerShare =
-                stockService.getStockPrice(stockId);
+        BigDecimal pricePerShare = quotedPrice;
 
         BigDecimal totalAmount = pricePerShare.multiply(
                 BigDecimal.valueOf(quantity)
