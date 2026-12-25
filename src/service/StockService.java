@@ -19,11 +19,13 @@ import repository.StockRepository;
 public class StockService {
 
     private final StockRepository stockRepository;
+    private final StockFileManager stockFileManager;
 
     private final Map<Long, BigDecimal> stockPrices = new HashMap<>();
 
-    public StockService(StockRepository stockRepository) {
+    public StockService(StockRepository stockRepository, StockFileManager stockFileManager) {
         this.stockRepository = stockRepository;
+        this.stockFileManager = stockFileManager;
     }
 
     public void initializeStocks() {
@@ -74,59 +76,64 @@ public class StockService {
         return stockRepository.findById(stockId);
     }
 
-public BigDecimal getStockPrice(long stockId) {
+    public BigDecimal getStockPrice(long stockId) {
 
-    Stock stock = stockRepository.findById(stockId)
-            .orElseThrow(() ->
-                    new IllegalArgumentException("Stock not found!")
+        Stock stock = stockRepository.findById(stockId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Stock not found!")
+                );
+
+        String fileName;
+        String stockName;
+
+        switch (stock.getStockLogo().toUpperCase()) {
+
+            case "TCS":
+                fileName = "tcs_stock_values.txt";
+                stockName = "TCS";
+                break;
+
+            case "INFY":
+                fileName = "infosys_stock_values.txt";
+                stockName = "INFOSYS";
+                break;
+
+            case "RELIANCE":
+                fileName = "reliance_stock_values.txt";
+                stockName = "RELIANCE";
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unknown stock!");
+        }
+
+        Path filePath = Paths.get("stock-data", fileName);
+
+        try {
+
+            // Read using ReentrantReadWriteLock
+            String latestLine = stockFileManager.readLatestStockPrice(
+                    stockName,
+                    filePath
             );
 
-    String fileName;
-
-    switch (stock.getStockLogo().toUpperCase()) {
-        case "TCS":
-            fileName = "tcs_stock_values.txt";
-            break;
-
-        case "INFY":
-            fileName = "infosys_stock_values.txt";
-            break;
-
-        case "RELIANCE":
-            fileName = "reliance_stock_values.txt";
-            break;
-
-        default:
-            throw new IllegalArgumentException("Unknown stock!");
-    }
-
-    Path filePath = Paths.get("stock-data", fileName);
-
-    try {
-        List<String> lines = Files.readAllLines(filePath);
-
-        // Read the latest valid price from the bottom
-        for (int i = lines.size() - 1; i >= 0; i--) {
-
-            String line = lines.get(i).trim();
-
-            if (line.isEmpty()) {
-                continue;
+            if (latestLine.equals("No stock data available")) {
+                throw new IllegalStateException("No stock price available!");
             }
 
-            String[] parts = line.split("\\|");
+            String[] parts = latestLine.split("\\|");
 
             if (parts.length == 2) {
                 return new BigDecimal(parts[1].trim());
             }
+
+            throw new IllegalStateException("Invalid stock data!");
+
+        } catch (IOException e) {
+
+            throw new IllegalStateException(
+                    "Unable to read stock price file!", e
+            );
         }
-
-        throw new IllegalStateException("No stock price available!");
-
-    } catch (IOException e) {
-        throw new IllegalStateException(
-                "Unable to read stock price file!", e
-        );
     }
-}
 }
